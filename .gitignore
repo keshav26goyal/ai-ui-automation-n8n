@@ -1,0 +1,28 @@
+# Maven
+target/
+*.class
+
+# Node
+node_modules/
+
+# n8n
+.n8n/
+.env
+
+# Eclipse / IDE
+.classpath
+.project
+.settings/
+
+# TestNG reports
+test-output/
+*.html
+*.xml
+*.png
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+

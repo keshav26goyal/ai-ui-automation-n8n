@@ -1,0 +1,266 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "=POST",
+        "path": "trigger-ui-tests",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -960,
+        -112
+      ],
+      "id": "1ea0853b-42cc-4516-9c57-ab187a815771",
+      "name": "Webhook",
+      "webhookId": "fcb0a246-fe5c-4bc6-aa6e-2f112e75e5c1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -784,
+        -112
+      ],
+      "id": "dd5e8eb8-d61b-4f38-898a-bb166ddbf26a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b8581d78-bf4d-4b57-a96d-17131c051d02",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "PASS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        -112
+      ],
+      "id": "8c9ac954-80f7-4a1b-be61-f3b5946818d4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "kgoyal_me25@thapar.edu",
+        "subject": "✅ UI Automation PASSED",
+        "message": "=<h3>✅ UI Automation PASSED</h3>  <p>All UI tests executed successfully.</p>  <p><b>Status:</b> {{$json.status}}</p> <p><b>Message:</b> {{$json.message}}</p>  <p>Triggered via n8n.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -416,
+        -256
+      ],
+      "id": "e285cc1b-e9a5-4218-a0a7-5740ce4b6de8",
+      "name": "Send a message",
+      "webhookId": "6b05e663-f666-40ce-a8cc-dc88d7f779be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zoLPLqUtGw9UWIwH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    prompt: `\nYou are a senior QA automation engineer.\n\nAnalyze the following UI test failure and provide:\n1. Likely root cause\n2. Whether this failure is flaky or real\n3. Suggested fix or next action\n\nTest Status: ${$json.status}\nFailure Details:\n${$json.details || $json.message}\n`\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -32
+      ],
+      "id": "158d7d52-2641-45f6-a3e7-38a7d198bae7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{$json.prompt}}\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "0055becd-4cbc-4271-bc11-3f4028f59a62",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "unk6MXAjD5cYJpKg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    status: \"FAIL\",\n    aiSummary: $json.output[0].content[0].text\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -80
+      ],
+      "id": "96100971-10cd-42aa-9492-e1752037e83a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "sendTo": "kgoyal_me25@thapar.edu",
+        "subject": "❌ UI Automation FAILED – AI Analysis",
+        "message": "=<h3>❌ UI Automation FAILED</h3>  <p><b>Status:</b> FAIL</p>  <p><b>🤖 AI Failure Analysis:</b></p> <pre>{{$json.aiSummary}}</pre>  <p>Please review and take action.</p>  <p>Triggered via n8n.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -80
+      ],
+      "id": "11838409-3bea-44ff-b317-0071b22c5340",
+      "name": "Send a message1",
+      "webhookId": "3a2fa637-7fcb-4929-a453-9a58532de9a2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zoLPLqUtGw9UWIwH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "25e09ec3-eaf3-467f-97c7-df3c0d007431",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba8bee5fa971ede810ad3f73c85c170f1487bf0821abc7a04eb3109b0f396ca0"
+  },
+  "id": "QBpqBl0v3cjAcziXdZv7f",
+  "tags": []
+}
